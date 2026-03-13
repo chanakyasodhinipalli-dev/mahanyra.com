@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Careers — Mahanyra™ Elite AI & Future-Skills Academy</title>
+  <meta name="description" content="Join the team building India's AI Generation. Founding leadership, academic, growth, operations, and elite visiting roles at Mahanyra.">
+  <meta name="keywords" content="Mahanyra Careers, EdTech Jobs Hyderabad, AI Instructor, CTO, Curriculum Designer, Teaching Assistant">
+  <meta name="color-scheme" content="light dark">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+<noscript>
+  <div class="noscript-nav">
+    <a href="index.html">Home</a> <a href="programs.html">Programs</a> <a href="courses.html">Courses</a>
+    <a href="about.html">About</a> <a href="careers.html">Careers</a> <a href="collaborations.html">Collaborations</a>
+  </div>
+</noscript>
+
+<!-- PAGE HEADER -->
+<main id="main-content">
+<div class="page-header">
+  <div class="container">
+    <div class="section-label">Careers at Mahanyra&trade;</div>
+    <h1 class="section-title">Join the Team Building India's AI Generation</h1>
+    <p class="section-desc">We're assembling an extraordinary team of educators, technologists, researchers, and operators. If you believe Indian education needs a fundamental reset &mdash; and you want to build it &mdash; we want to hear from you.</p>
+  </div>
+</div>
+
+<!-- COMPANY INTRO + WHY JOIN -->
+<section class="light-section fade-in">
+  <div class="container">
+    <div class="company-intro" id="company-intro">
+      <p style="color:var(--text-secondary)">Loading company information&hellip;</p>
+    </div>
+    <h3 style="font-family:var(--font-display);font-size:1.3rem;color:var(--text-primary);margin-bottom:.5rem">Why Work With Us?</h3>
+    <div class="why-join-grid" id="why-join-grid"></div>
+  </div>
+</section>
+
+<!-- CAREERS LISTINGS -->
+<section>
+  <div class="container" id="careers-listings">
+    <p style="text-align:center;color:var(--text-secondary);padding:3rem 0">Loading open positions&hellip;</p>
+  </div>
+</section>
+
+<!-- JOB DETAIL MODAL -->
+<div class="job-modal-overlay" id="job-modal-overlay">
+  <div class="job-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="job-modal-header">
+      <div>
+        <h2 id="modal-title"></h2>
+        <div class="job-id" id="modal-id"></div>
+        <div style="margin-top:.5rem" id="modal-types"></div>
+      </div>
+      <button class="job-modal-close" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="job-modal-body" id="modal-body"></div>
+    <div class="job-modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
+<script src="js/main.js"></script>
+<script src="js/careers-data.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  // Careers data: prefer inline script (works on file://), fallback to fetch (HTTP)
+  let careersData = null;
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function getTypeBadgeClass(t) {
+    const lower = t.toLowerCase();
+    if (lower.includes('full-time')) return 'job-ft';
+    if (lower.includes('part-time') || lower.includes('per-engagement')) return 'job-pt';
+    if (lower.includes('founding') || lower.includes('elite') || lower.includes('leadership')) return 'job-elite';
+    return 'job-ft';
+  }
+
+  function renderTypeBadges(types) {
+    return types.map(t =>
+      '<span class="job-type ' + getTypeBadgeClass(t) + '">' + escapeHtml(t) + '</span>'
+    ).join('');
+  }
+
+  function renderCompanyIntro() {
+    const el = document.getElementById('company-intro');
+    if (!el || !careersData) return;
+    el.innerHTML = '<p>' + escapeHtml(careersData.company.intro) + '</p>';
+  }
+
+  function renderWhyJoin() {
+    const grid = document.getElementById('why-join-grid');
+    if (!grid || !careersData) return;
+    grid.innerHTML = careersData.company.whyJoin.map(item =>
+      '<div class="why-join-card">' +
+        '<h4>' + escapeHtml(item.title) + '</h4>' +
+        '<p>' + escapeHtml(item.desc) + '</p>' +
+      '</div>'
+    ).join('');
+  }
+
+  function renderListings() {
+    const container = document.getElementById('careers-listings');
+    if (!container || !careersData) return;
+
+    let html = '';
+    careersData.categories.forEach(cat => {
+      html += '<div class="careers-group fade-in">';
+      html += '<h3>' + cat.icon + ' ' + escapeHtml(cat.title) + '</h3>';
+
+      cat.roles.forEach(role => {
+        html += '<div class="job-card-brief">';
+        html += '  <div class="job-info">';
+        html += '    <div class="job-id">' + escapeHtml(role.id) + '</div>';
+        html += '    <div class="job-title">' + escapeHtml(role.title) + '</div>';
+        html += '    <div>' + renderTypeBadges(role.type) + '</div>';
+        html += '    <div class="job-brief">' + escapeHtml(role.brief) + '</div>';
+        html += '  </div>';
+        html += '  <div class="job-actions">';
+        html += '    <button class="btn-details" data-role-id="' + escapeHtml(role.id) + '" data-cat-id="' + escapeHtml(cat.id) + '">View Details</button>';
+        html += '  </div>';
+        html += '</div>';
+      });
+
+      html += '</div>';
+    });
+
+    container.innerHTML = html;
+
+    // Animate new sections into view
+    const newFadeIns = container.querySelectorAll('.fade-in');
+    if (newFadeIns.length && window.IntersectionObserver) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      newFadeIns.forEach(el => observer.observe(el));
+    }
+  }
+
+  function findRole(catId, roleId) {
+    if (!careersData) return null;
+    const cat = careersData.categories.find(c => c.id === catId);
+    if (!cat) return null;
+    return cat.roles.find(r => r.id === roleId) || null;
+  }
+
+  function openModal(catId, roleId) {
+    const role = findRole(catId, roleId);
+    if (!role) return;
+
+    document.getElementById('modal-title').textContent = role.title;
+    document.getElementById('modal-id').textContent = role.id;
+    document.getElementById('modal-types').innerHTML = renderTypeBadges(role.type);
+
+    let bodyHtml = '';
+
+    bodyHtml += '<h3>About Mahanyra&trade;</h3>';
+    bodyHtml += '<p>' + escapeHtml(careersData.company.intro) + '</p>';
+
+    bodyHtml += '<h3>About the Role</h3>';
+    bodyHtml += '<p>' + escapeHtml(role.description) + '</p>';
+
+    bodyHtml += '<h3>Required Qualifications</h3>';
+    bodyHtml += '<ul>' + role.required.map(q => '<li>' + escapeHtml(q) + '</li>').join('') + '</ul>';
+
+    if (role.desired && role.desired.length) {
+      bodyHtml += '<h3>Desired Qualifications</h3>';
+      bodyHtml += '<ul>' + role.desired.map(q => '<li>' + escapeHtml(q) + '</li>').join('') + '</ul>';
+    }
+
+    document.getElementById('modal-body').innerHTML = bodyHtml;
+
+    const subject = encodeURIComponent('Application: ' + role.title + ' (' + role.id + ')');
+    document.getElementById('modal-footer').innerHTML =
+      '<a href="mailto:careers@mahanyra.com?subject=' + subject + '" class="job-apply">Apply Now &rarr;</a>';
+
+    document.getElementById('job-modal-overlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('modal-close').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('job-modal-overlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // --- Event Listeners (work before data is loaded) ---
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-details');
+    if (btn) {
+      openModal(btn.dataset.catId, btn.dataset.roleId);
+      return;
+    }
+    if (e.target.id === 'job-modal-overlay') closeModal();
+    if (e.target.closest('#modal-close')) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // --- Load data and render ---
+
+  function initCareers(data) {
+    careersData = data;
+    renderCompanyIntro();
+    renderWhyJoin();
+    renderListings();
+  }
+
+  function showError() {
+    var container = document.getElementById('careers-listings');
+    if (container) {
+      container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:3rem 0">Unable to load career listings. Please refresh the page or try again later.</p>';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1) Try inline data from careers-data.js (works on file:// protocol)
+    if (window.CAREERS_DATA) {
+      initCareers(window.CAREERS_DATA);
+      return;
+    }
+    // 2) Fallback: fetch JSON over HTTP
+    fetch('data/careers.json')
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to load careers data');
+        return res.json();
+      })
+      .then(initCareers)
+      .catch(err => {
+        console.error('Careers data error:', err);
+        showError();
+      });
+  });
+})();
+</script>
+</body>
+</html>
